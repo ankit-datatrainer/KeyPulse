@@ -1,0 +1,37 @@
+# Build output
+bin/
+obj/
+artifacts/
+dist/
+publish/
+TestResults/
+src/KeyPulse.Installer/Payload/
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+
+# Secrets and signing material - never commit these
+.env
+.env.*
+*.pfx
+*.p12
+*.snk
+*.pem
+*.key
+secrets.json
+
+# Local tooling and private notes (not part of the product)
+.agents/
+.claude/
+skills-lock.json
+docs/FEATURE_BRAINSTORM.md
+
+# OS clutter
+Thumbs.db
+Desktop.ini
+.DS_Store

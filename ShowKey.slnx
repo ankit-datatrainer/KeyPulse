@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KeyPulse.Core/KeyPulse.Core.csproj" />
+    <Project Path="src/KeyPulse.Audio/KeyPulse.Audio.csproj" />
+    <Project Path="src/KeyPulse.Windows/KeyPulse.Windows.csproj" />
+    <Project Path="src/KeyPulse.App/KeyPulse.App.csproj" />
+    <Project Path="src/KeyPulse.Installer/KeyPulse.Installer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeyPulse.Core.Tests/KeyPulse.Core.Tests.csproj" />
+  </Folder>
+</Solution>

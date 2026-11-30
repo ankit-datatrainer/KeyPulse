@@ -1,0 +1,42 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>KeyPulseSetup</AssemblyName>
+    <RootNamespace>KeyPulse.Installer</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>2.3.0</Version>
+    <Product>KeyPulse Installer</Product>
+  </PropertyGroup>
+
+  <!-- Footprint: English-only resources, and a single foreground GC instead of an extra
+       background GC thread - a tray utility has no use for either. -->
+  <PropertyGroup>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <TieredPGO>false</TieredPGO>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <!-- Shared DLL-planting protection (the installer has no other project references). -->
+  <ItemGroup>
+    <Compile Include="..\KeyPulse.Windows\ProcessHardening.cs" Link="ProcessHardening.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('Payload\KeyPulse.exe')">
+    <EmbeddedResource Include="Payload\KeyPulse.exe" LogicalName="KeyPulse.Payload.exe" />
+  </ItemGroup>
+
+</Project>

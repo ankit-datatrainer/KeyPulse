@@ -1,0 +1,437 @@
+<Window x:Class="KeyPulse.App.Views.StudioWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:render="clr-namespace:KeyPulse.App.Rendering"
+        Title="KeyPulse Studio"
+        Width="1240"
+        Height="850"
+        MinWidth="1020"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="#FFF6EC"
+        Icon="/Assets/app.ico">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="56"
+                      CornerRadius="12"
+                      GlassFrameThickness="1"
+                      ResizeBorderThickness="6"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <DrawingBrush x:Key="DarkDotGridBrush"
+                      Viewport="0,0,18,18"
+                      ViewportUnits="Absolute"
+                      Viewbox="0,0,18,18"
+                      ViewboxUnits="Absolute"
+                      TileMode="Tile">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#30020202">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="9,9" RadiusX="1.1" RadiusY="1.1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <DrawingBrush x:Key="LightDotGridBrush"
+                      Viewport="0,0,18,18"
+                      ViewportUnits="Absolute"
+                      Viewbox="0,0,18,18"
+                      ViewboxUnits="Absolute"
+                      TileMode="Tile">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#30020202">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="9,9" RadiusX="1.1" RadiusY="1.1" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ══════════ BESPOKE BORDERLESS TITLEBAR (56px CaptionHeight) ══════════ -->
+        <Border x:Name="TitleBar" Grid.Row="0" BorderThickness="0,0,0,2" Padding="18,0,10,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand Emblem + Title + Pro Pill -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border x:Name="TitleEmblem"
+                            Width="34"
+                            Height="34"
+                            CornerRadius="9"
+                            Margin="0,0,12,0"
+                            BorderThickness="2,2,4,4"
+                            Background="{DynamicResource StudioAccentBrush}"
+                            BorderBrush="{DynamicResource StudioBorderBrush}">
+                        <!-- Same mark as the app icon: ink "K" on a raised yellow keycap. -->
+                        <TextBlock Text="K"
+                                   FontFamily="Segoe UI Black, Arial Black, Segoe UI"
+                                   FontWeight="Black"
+                                   FontSize="17"
+                                   Foreground="{DynamicResource StudioAccentInkBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Margin="0,-2,0,0" />
+                    </Border>
+
+                    <TextBlock x:Name="BrandTitle"
+                               Text="KeyPulse"
+                               FontFamily="{StaticResource StudioDisplayFont}"
+                               FontSize="19"
+                               FontWeight="Black"
+                               VerticalAlignment="Center" />
+
+                    <Border CornerRadius="10"
+                            Padding="8,2,8,3"
+                            Margin="10,1,0,0"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource StudioTextBrush}">
+                        <TextBlock Text="STUDIO" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource StudioSurfaceBrush}" />
+                    </Border>
+
+                    <!-- Global Quick Telemetry Chip -->
+                    <Border x:Name="TitleTelemetryChip"
+                            CornerRadius="13"
+                            BorderThickness="2"
+                            Padding="10,3"
+                            Margin="14,0,0,0"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="TitleStatusDot" Width="9" Height="9" Fill="#17A862" Stroke="{DynamicResource StudioBorderBrush}" StrokeThickness="1.5" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="ActivePresetChipText"
+                                       Text="Studio Ready"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Right Status & Custom Window Caption Buttons -->
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Border x:Name="TitleShortcutChip"
+                            CornerRadius="8"
+                            BorderThickness="2"
+                            Padding="9,3"
+                            Margin="0,0,12,0"
+                            VerticalAlignment="Center">
+                        <TextBlock x:Name="TitleShortcutText"
+                                   Text="Shift + F10"
+                                   FontFamily="{StaticResource StudioMonoFont}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold" />
+                    </Border>
+
+                    <Button x:Name="BtnMinimize"
+                            Style="{StaticResource CaptionButtonStyle}"
+                            WindowChrome.IsHitTestVisibleInChrome="True"
+                            ToolTip="Minimize"
+                            Click="OnMinimizeClick">
+                        <Path Data="M 0,0 L 10,0"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.5"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" />
+                    </Button>
+
+                    <Button x:Name="BtnMaximize"
+                            Style="{StaticResource CaptionButtonStyle}"
+                            WindowChrome.IsHitTestVisibleInChrome="True"
+                            Margin="2,0"
+                            ToolTip="Maximize / Restore"
+                            Click="OnMaximizeClick">
+                        <Path x:Name="MaximizeIconPath"
+                              Data="M 0,0 L 9,0 L 9,9 L 0,9 Z"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.4" />
+                    </Button>
+
+                    <Button x:Name="BtnCloseToTray"
+                            Style="{StaticResource CaptionCloseButtonStyle}"
+                            WindowChrome.IsHitTestVisibleInChrome="True"
+                            ToolTip="Hide Studio to Tray"
+                            Click="OnHideToTrayClick">
+                        <Path Data="M 0,0 L 9,9 M 9,0 L 0,9"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.5"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ══════════ TOP HORIZONTAL COMMAND STRIP ══════════ -->
+        <Border x:Name="TopBar" Grid.Row="1" BorderThickness="0,0,0,2" Padding="18,9,18,8">
+            <DockPanel LastChildFill="True">
+                <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnTestBurst"
+                            Style="{StaticResource PillButtonStyle}"
+                            Margin="0,0,8,0"
+                            Click="OnTestBurstClick" />
+                    <Button x:Name="BtnStudioTheme"
+                            Style="{StaticResource PillButtonStyle}"
+                            Margin="0,0,8,0"
+                            Click="OnStudioThemeClick" />
+                    <Button x:Name="BtnHideToTray"
+                            Style="{StaticResource PillButtonStyle}"
+                            Click="OnHideToTrayClick" />
+                </WrapPanel>
+
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnMasterToggle"
+                            Style="{StaticResource PillButtonStyle}"
+                            Margin="0,0,8,0"
+                            Click="OnMasterToggleClick" />
+                    <Button x:Name="BtnQuickSound"
+                            Style="{StaticResource PillButtonStyle}"
+                            Margin="0,0,8,0"
+                            Click="OnQuickSoundClick" />
+                    <Button x:Name="BtnQuickPrivacy"
+                            Style="{StaticResource PillButtonStyle}"
+                            Margin="0,0,8,0"
+                            Click="OnQuickPrivacyClick" />
+                    <Button x:Name="BtnQuickMonitor"
+                            Style="{StaticResource PillButtonStyle}"
+                            Margin="0,0,8,0"
+                            Click="OnQuickMonitorClick" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ══════════ MAIN BODY: LEFT NAV RAIL + RIGHT PREVIEW/WORKSPACE ══════════ -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="238" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- REFINED LEFT NAVIGATION RAIL -->
+            <Border x:Name="Sidebar" Grid.Column="0" BorderThickness="0,0,2,0" Padding="12,14">
+                <DockPanel>
+                    <Border x:Name="HotkeyCard"
+                            DockPanel.Dock="Bottom"
+                            CornerRadius="12"
+                            BorderThickness="2,2,4,4"
+                            Padding="12,9,12,10"
+                            Margin="2,12,2,0">
+                        <StackPanel>
+                            <TextBlock x:Name="HotkeyHintText"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,2" />
+                            <TextBlock x:Name="VersionHintText"
+                                       Text="KeyPulse v2.3 • runs fully offline"
+                                       FontSize="10.5"
+                                       Opacity="0.75" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel>
+                        <TextBlock x:Name="NavSectionHeader"
+                                   Text="WORKSPACE"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   Margin="10,2,0,8"
+                                   />
+
+                        <StackPanel x:Name="NavStack">
+                            <Button x:Name="NavDashboard" Tag="dashboard" Style="{StaticResource NavButtonStyle}" Click="OnNavClick">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0"
+                                          Data="M 3,3 L 9,3 L 9,9 L 3,9 Z M 13,3 L 19,3 L 19,9 L 13,9 Z M 3,13 L 9,13 L 9,19 L 3,19 Z M 13,13 L 19,13 L 19,19 L 13,19 Z"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.7" StrokeLineJoin="Round" />
+                                    <TextBlock Text="Dashboard &amp; Presets" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="NavMonitors" Tag="monitors" Style="{StaticResource NavButtonStyle}" Click="OnNavClick">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0"
+                                          Data="M 2,4 L 20,4 L 20,16 L 2,16 Z M 8,20 L 14,20 M 11,16 L 11,20"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <TextBlock Text="Displays &amp; Monitors" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="NavKeycaps" Tag="keycaps" Style="{StaticResource NavButtonStyle}" Click="OnNavClick">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0"
+                                          Data="M 2,6 L 20,6 L 20,18 L 2,18 Z M 6,10 L 7,10 M 10.5,10 L 11.5,10 M 15,10 L 16,10 M 6,14 L 16,14"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <TextBlock Text="Keycaps &amp; Styles" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="NavAnimations" Tag="animations" Style="{StaticResource NavButtonStyle}" Click="OnNavClick">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0"
+                                          Data="M 12,2 L 14.4,8.6 L 21,11 L 14.4,13.4 L 12,20 L 9.6,13.4 L 3,11 L 9.6,8.6 Z"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.7" StrokeLineJoin="Round" />
+                                    <TextBlock Text="Animations &amp; Captions" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="NavFilters" Tag="filters" Style="{StaticResource NavButtonStyle}" Click="OnNavClick">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0"
+                                          Data="M 4,6 L 20,6 M 4,12 L 20,12 M 4,18 L 20,18 M 9,4 L 9,8 M 15,10 L 15,14 M 11,16 L 11,20"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <TextBlock Text="Filters &amp; History" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="NavMouse" Tag="mouse" Style="{StaticResource NavButtonStyle}" Click="OnNavClick">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0"
+                                          Data="M 6,3 L 18,12 L 12,13.5 L 15,20 L 12.5,21 L 9.5,14.5 L 5,17 Z"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.6" StrokeLineJoin="Round" />
+                                    <TextBlock Text="Mouse &amp; Cursor" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="NavSound" Tag="sound" Style="{StaticResource NavButtonStyle}" Click="OnNavClick">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0"
+                                          Data="M 11,5 L 6,9 L 2,9 L 2,15 L 6,15 L 11,19 Z M 15.5,8.5 C 17.5,10.5 17.5,13.5 15.5,15.5 M 18.5,6 C 21.5,9.5 21.5,14.5 18.5,18"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <TextBlock Text="Sound Effects" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="NavProfiles" Tag="profiles" Style="{StaticResource NavButtonStyle}" Click="OnNavClick">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Width="15" Height="15" Stretch="Uniform" Margin="0,0,10,0"
+                                          Data="M 3,12 L 7,12 L 10,5 L 14,19 L 17,12 L 21,12"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <TextBlock Text="Profiles &amp; Diagnostics" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- RIGHT CONTENT AREA -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="182" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- HERO LIVE WYSIWYG PREVIEW STAGE -->
+                <Border x:Name="PreviewStage"
+                        Grid.Row="0"
+                        Margin="18,14,18,8"
+                        CornerRadius="14"
+                        BorderThickness="2,2,5,5"
+                        ClipToBounds="True">
+                    <Grid>
+                        <!-- Dot-Matrix Canvas Background -->
+                        <Rectangle x:Name="PreviewDotPattern"
+                                   Fill="{StaticResource DarkDotGridBrush}"
+                                   IsHitTestVisible="False" />
+
+                        <!-- Side-by-Side Live Keycaps + Mouse Stage -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2.35*" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Padding="16,12" ClipToBounds="True">
+                                <Grid>
+                                    <DockPanel VerticalAlignment="Top">
+                                        <TextBlock x:Name="PreviewLabelLeft"
+                                                   Text="LIVE PREVIEW"
+                                                   FontSize="10"
+                                                   FontWeight="Bold" />
+                                        <TextBlock x:Name="PreviewHintLeft"
+                                                   DockPanel.Dock="Right"
+                                                   HorizontalAlignment="Right"
+                                                   Text="Type anywhere, or press Test Combo"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Opacity="0.8" />
+                                    </DockPanel>
+                                    <Viewbox Stretch="Uniform"
+                                             StretchDirection="DownOnly"
+                                             Margin="0,20,0,0"
+                                             HorizontalAlignment="Center"
+                                             VerticalAlignment="Center">
+                                        <render:GroupVisualizerPanel x:Name="LiveKeyPreview" />
+                                    </Viewbox>
+                                </Grid>
+                            </Border>
+
+                            <Border x:Name="MousePreviewDivider"
+                                    Grid.Column="1"
+                                    BorderThickness="2,0,0,0"
+                                    Cursor="Hand"
+                                    Padding="12"
+                                    MouseLeftButtonDown="OnMousePreviewClick"
+                                    ToolTip="Click to test mouse highlight &amp; sound">
+                                <Grid>
+                                    <DockPanel VerticalAlignment="Top">
+                                        <TextBlock x:Name="PreviewLabelRight"
+                                                   Text="MOUSE PREVIEW"
+                                                   FontSize="10"
+                                                   FontWeight="Bold" />
+                                        <TextBlock x:Name="PreviewHintRight"
+                                                   DockPanel.Dock="Right"
+                                                   HorizontalAlignment="Right"
+                                                   Text="Click to pulse"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Opacity="0.8" />
+                                    </DockPanel>
+                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="4,18,4,2">
+                                        <render:MouseVisualControl x:Name="LiveMousePreview" />
+                                    </Viewbox>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- SCROLLABLE PAGE HOST -->
+                <ScrollViewer x:Name="PageScrollViewer"
+                              Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              Padding="18,4,18,24">
+                    <StackPanel x:Name="PageContainer"
+                                MaxWidth="1040"
+                                HorizontalAlignment="Stretch">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform x:Name="PageSlideTransform" Y="0" />
+                        </StackPanel.RenderTransform>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

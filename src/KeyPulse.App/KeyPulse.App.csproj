@@ -1,0 +1,42 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>KeyPulse</AssemblyName>
+    <RootNamespace>KeyPulse.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>2.3.0</Version>
+    <Product>KeyPulse</Product>
+    <Description>Pro Keystroke, Mouse, Smart Caption, and Mechanical Sound Visualizer for Windows 11</Description>
+  </PropertyGroup>
+
+  <!-- Footprint: English-only resources, and a single foreground GC instead of an extra
+       background GC thread - a tray utility has no use for either. -->
+  <PropertyGroup>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- WPF takes per-monitor DPI awareness from app.manifest; this WinForms hint does not apply. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <TieredPGO>false</TieredPGO>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KeyPulse.Core\KeyPulse.Core.csproj" />
+    <ProjectReference Include="..\KeyPulse.Audio\KeyPulse.Audio.csproj" />
+    <ProjectReference Include="..\KeyPulse.Windows\KeyPulse.Windows.csproj" />
+  </ItemGroup>
+
+</Project>

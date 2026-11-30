@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege: CI only needs to read the code.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore (locked)
+        run: dotnet restore ShowKey.slnx --locked-mode
+
+      - name: Build
+        run: dotnet build ShowKey.slnx -c Release --no-restore -warnaserror
+
+      - name: Test
+        run: dotnet test tests/KeyPulse.Core.Tests/KeyPulse.Core.Tests.csproj -c Release --no-build --logger "console;verbosity=normal"
+
+      - name: Check for vulnerable packages
+        shell: pwsh
+        run: |
+          $out = dotnet list ShowKey.slnx package --vulnerable --include-transitive 2>&1 | Out-String
+          Write-Output $out
+          if ($out -match 'has the following vulnerable packages') { throw 'Vulnerable NuGet packages found.' }
+
+      - name: Build release executables
+        shell: pwsh
+        run: ./scripts/build-release.ps1
+
+      - name: Upload executables
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: keypulse-${{ github.sha }}
+          path: |
+            dist/KeyPulse.exe
+            dist/KeyPulseSetup.exe
+          retention-days: 14

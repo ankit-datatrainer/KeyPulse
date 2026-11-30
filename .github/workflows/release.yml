@@ -1,0 +1,97 @@
+name: Release
+
+# Push a tag such as v2.3.0 to build, test and publish a GitHub Release.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v2.3.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build & publish release
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write       # create the release and upload files
+      id-token: write       # sign build provenance
+      attestations: write   # store build provenance
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build and test
+        shell: pwsh
+        run: ./scripts/build-release.ps1
+
+      - name: Write SHA-256 checksums
+        shell: pwsh
+        run: |
+          Set-Location dist
+          Get-ChildItem KeyPulse.exe, KeyPulseSetup.exe | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.Name -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name
+          } | Set-Content SHA256SUMS.txt -Encoding ascii
+          Get-Content SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/KeyPulse.exe
+            dist/KeyPulseSetup.exe
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @"
+          ## Download
+
+          - **KeyPulseSetup.exe**: installer (recommended). Per-user install, no admin rights needed.
+          - **KeyPulse.exe**: portable app, run it from any folder.
+
+          Both need the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (Windows offers it on first run if it is missing).
+
+          ## Verify your download
+
+          Compare the SHA-256 hash with ``SHA256SUMS.txt``:
+
+          ``````powershell
+          Get-FileHash .\KeyPulseSetup.exe -Algorithm SHA256
+          ``````
+
+          Or check that the file was built by this repository's GitHub Actions:
+
+          ``````powershell
+          gh attestation verify .\KeyPulseSetup.exe --repo ${{ github.repository }}
+          ``````
+
+          See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for what changed.
+          "@
+          $notes = ($notes -split "`n" | ForEach-Object { $_ -replace '^          ', '' }) -join "`n"
+          Set-Content release-notes.md $notes -Encoding utf8
+
+          $exists = gh release view $env:TAG 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG dist/KeyPulse.exe dist/KeyPulseSetup.exe dist/SHA256SUMS.txt --clobber
+          } else {
+            gh release create $env:TAG dist/KeyPulse.exe dist/KeyPulseSetup.exe dist/SHA256SUMS.txt `
+              --title "KeyPulse $env:TAG" --notes-file release-notes.md --verify-tag
+          }

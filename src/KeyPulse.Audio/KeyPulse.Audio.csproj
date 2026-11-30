@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <!-- Only the WinMM output + core mixer are used; the full NAudio metapackage also ships ASIO, MIDI, WASAPI and WinForms assemblies. -->
-    <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+    <PackageReference Include="NAudio.WinMM" Version="3.3.0" />
   </ItemGroup>
 
   <ItemGroup>
